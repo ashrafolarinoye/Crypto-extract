@@ -8,6 +8,9 @@
 
 @section('content')
 @php $max = max(1, $days->max('n')); @endphp
+@include('admin.partials.analytics')
+
+<h2 class="kicker mb-4">Newsroom</h2>
 <div class="grid grid-cols-2 gap-px bg-line md:grid-cols-4 xl:grid-cols-7">
     @foreach ([['Total articles', $stats['total']], ['Published', $stats['published']], ['Drafts', $stats['drafts']], ['Scheduled', $stats['scheduled']], ['Authors', $stats['authors']], ['Active ads', $stats['ads']], ['Subscribers', $stats['subscribers']]] as [$l, $n])
         <div class="bg-ink-2 p-5"><p class="meta">{{ $l }}</p><p class="mt-3 font-display text-[40px] font-bold leading-none text-paper">{{ $n }}</p></div>
@@ -37,7 +40,7 @@
         </div>
         @if ($upcoming->count())
             <h3 class="kicker mt-8">Scheduled next</h3>
-            <ul class="mt-3 divide-y divide-line text-[14px]">@foreach ($upcoming as $u)<li class="py-2.5"><a href="{{ route('admin.articles.edit', $u) }}" class="hover:text-gold">{{ \Illuminate\Support\Str::limit($u->title, 48) }}</a><p class="meta mt-0.5">{{ $u->published_at->format('j M, H:i') }}</p></li>@endforeach</ul>
+            <ul class="mt-3 divide-y divide-line text-[14px]">@foreach ($upcoming as $u)<li class="py-2.5"><a href="{{ route('admin.articles.edit', $u) }}" class="hover:text-gold">{{ \Illuminate\Support\Str::limit($u->title, 48) }}</a><p class="meta mt-0.5">{{ $u->published_at->timezone(config('app.newsroom_timezone'))->format('j M, H:i') }}</p></li>@endforeach</ul>
         @endif
     </section>
 </div>

@@ -14,6 +14,18 @@ return [
     |
     */
 
+    'monierate' => [
+        'key' => env('MONIERATE_API_KEY'),
+        'url' => env('MONIERATE_URL', 'https://api.monierate.com/core'),
+        // Monierate bills per request: 300s is at most about 8,700 calls in a 30-day month.
+        'cache_seconds' => env('MONIERATE_CACHE_SECONDS', 300),
+    ],
+
+    'coingecko' => [
+        // Show CoinGecko (USD) prices for assets Monierate does not quote.
+        'fill' => env('MARKET_COINGECKO_FILL', true),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

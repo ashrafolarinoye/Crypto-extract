@@ -2,7 +2,7 @@
 <section aria-label="Market summary" class="border border-line bg-card">
     <header class="flex items-center justify-between border-b border-line px-5 py-3.5">
         <h3 class="kicker">Market summary</h3>
-        @if ($s)<span class="font-mono text-[10px] uppercase tracking-wider text-mute">{{ $s['stale'] ? 'Delayed' : 'Live' }} · USD</span>@endif
+        @if ($s)<span class="font-mono text-[10px] uppercase tracking-wider text-mute">{{ $s['stale'] ? 'Delayed' : 'Live' }}</span>@endif
     </header>
     @if ($s)
         <ul class="divide-y divide-line">
@@ -14,14 +14,14 @@
                         <p class="truncate text-[12px] text-mute">{{ $a['name'] }}</p>
                     </div>
                     <div class="text-right">
-                        <p class="font-mono text-[14px] text-paper">{{ \App\Services\MarketData::formatPrice($a['price']) }}</p>
+                        <p class="font-mono text-[14px] text-paper">{{ \App\Services\MarketData::formatPrice($a['price'], $a['currency']) }}</p>
                         <p class="font-mono text-[11px] {{ $up ? 'text-up' : 'text-down' }}">{{ $up ? '▲' : '▼' }} {{ isset($a['change']) ? ($up ? '+' : '').number_format($a['change'], 2).'%' : '—' }}</p>
                     </div>
                 </li>
             @endforeach
         </ul>
         <footer class="border-t border-line px-5 py-3 font-mono text-[10px] uppercase tracking-wider text-mute">
-            Updated {{ \Carbon\Carbon::createFromTimestamp($s['updated_at'])->utc()->format('H:i') }} UTC · 24h change · Data: CoinGecko
+            Updated {{ \Carbon\Carbon::createFromTimestamp($s['updated_at'])->utc()->format('H:i') }} UTC · 24h change · Data: {{ implode(', ', $s['sources']) }}
         </footer>
     @else
         <div class="px-5 py-10 text-center">

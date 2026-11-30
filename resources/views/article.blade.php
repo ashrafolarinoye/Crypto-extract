@@ -61,7 +61,7 @@
 @endsection
 
 @section('content')
-<article>
+<article data-article-id="{{ $a->id }}">
     {{-- Header --}}
     <header class="wrap pt-6 md:pt-10">
         <nav aria-label="Breadcrumb" class="meta flex flex-wrap items-center gap-2">
@@ -123,16 +123,16 @@
             <aside class="lg:order-first">
                 <div x-data="copyLink()" class="flex gap-2 lg:sticky lg:top-8 lg:flex-col" aria-label="Share this article">
                     <span class="meta hidden lg:block">Share</span>
-                    <a href="https://wa.me/?text={{ $shareText }}%20{{ $shareUrl }}" target="_blank" rel="noopener" class="share" aria-label="Share on WhatsApp" title="WhatsApp">
+                    <a href="https://wa.me/?text={{ $shareText }}%20{{ $shareUrl }}" target="_blank" rel="noopener" class="share" data-share="whatsapp" aria-label="Share on WhatsApp" title="WhatsApp">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.6 4.2 1.6 6L0 24l6.3-1.7a12 12 0 0 0 5.700 1.5c6.600 0 11.900-5.300 11.900-11.900 0-3.200-1.200-6.200-3.400-8.400ZM12 21.800c-1.800 0-3.600-.5-5.100-1.400l-.4-.2-3.700 1 1-3.600-.2-.4A9.900 9.900 0 0 1 2.100 12C2.100 6.500 6.500 2.100 12 2.100c2.600 0 5.100 1 7 2.900a9.800 9.800 0 0 1 2.900 7c0 5.500-4.400 9.800-9.900 9.800Zm5.400-7.400c-.3-.1-1.800-.9-2-1s-.5-.1-.7.100l-.9 1.100c-.2.200-.3.200-.6.100a8 8 0 0 1-4-3.500c-.3-.5.300-.5.900-1.600.1-.2 0-.4 0-.5l-.9-2.200c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1 1-1 2.500s1.100 2.900 1.200 3.100c.1.200 2.100 3.200 5.100 4.500 1.900.8 2.600.9 3.600.7.600-.1 1.800-.7 2-1.400.3-.7.300-1.300.2-1.400-.1-.1-.3-.2-.6-.3Z"/></svg>
                     </a>
-                    <a href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener" class="share" aria-label="Share on Telegram" title="Telegram">
+                    <a href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener" class="share" data-share="telegram" aria-label="Share on Telegram" title="Telegram">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.900 3.600 20.300 20.500c-.3 1.200-1 1.500-2 .9l-5.500-4-2.600 2.600c-.3.300-.5.500-1.100.5l.4-5.600L19.700 6c.5-.4-.1-.7-.7-.3L6.500 13.600 1.100 11.900c-1.200-.4-1.200-1.200.2-1.700L22.400 2c1-.4 1.800.2 1.500 1.600Z"/></svg>
                     </a>
-                    <a href="https://x.com/intent/post?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener" class="share" aria-label="Share on X" title="X">
+                    <a href="https://x.com/intent/post?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener" class="share" data-share="x" aria-label="Share on X" title="X">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.200 2h3.400l-7.400 8.500L23 22h-6.800l-5.300-7-6.100 7H1.400l7.900-9.100L1 2h7l4.800 6.400L18.200 2Zm-1.200 18h1.900L7 3.900H5L17 20Z"/></svg>
                     </a>
-                    <button type="button" @click="copy(@js($a->url))" class="share" aria-label="Copy link" title="Copy link">
+                    <button type="button" @click="copy(@js($a->url))" class="share" data-share="copy" aria-label="Copy link" title="Copy link">
                         <svg x-show="!done" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg>
                         <svg x-cloak x-show="done" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5 9-10"/></svg>
                     </button>
@@ -144,6 +144,17 @@
                 <div class="prose-kx drop">{!! $bodyTop !!}</div>
                 <x-ad placement="in_article" class="my-10" />
                 <div class="prose-kx">{!! $bodyBottom !!}</div>
+
+                @if ($a->isLive())
+                    <div class="mt-10" x-data="likeButton({{ $liked ? 'true' : 'false' }}, {{ $a->likes_count }}, @js(route('article.like', $a, false)))">
+                        <button type="button" @click="toggle()" :disabled="busy" :aria-pressed="liked.toString()" aria-pressed="{{ $liked ? 'true' : 'false' }}"
+                                class="btn-line" :class="liked && '!border-gold !text-gold'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" :fill="liked ? 'currentColor' : 'none'" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.500s-8-4.800-8-11A4.500 4.500 0 0 1 12 6.700a4.500 4.500 0 0 1 8 2.800c0 6.200-8 11-8 11Z"/></svg>
+                            <span x-text="liked ? 'Liked' : 'Like'">Like</span>
+                            <span class="font-mono tabular-nums" x-text="count">{{ $a->likes_count }}</span>
+                        </button>
+                    </div>
+                @endif
 
                 @if ($a->sources)
                     <section class="mt-12 border-t border-line pt-6" aria-labelledby="src">

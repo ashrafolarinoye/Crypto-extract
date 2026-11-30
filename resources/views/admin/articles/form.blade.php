@@ -51,8 +51,8 @@
                     <div><label class="meta" for="status">Status</label>
                         <select id="status" name="status" x-model="status" class="input mt-2"><option value="draft">Draft</option><option value="published">Published</option><option value="scheduled">Scheduled</option></select></div>
                     <div x-show="status !== 'draft'" x-collapse><label class="meta" for="published_at"><span x-text="status === 'scheduled' ? 'Go live at' : 'Publication date'"></span></label>
-                        <input id="published_at" name="published_at" type="datetime-local" value="{{ old('published_at', $article->published_at?->format('Y-m-d\TH:i')) }}" class="input mt-2">
-                        <p class="mt-1 text-[12px] text-mute">Leave blank to use now (published) or tomorrow (scheduled). Times are server time.</p></div>
+                        <input id="published_at" name="published_at" type="datetime-local" :required="status === 'scheduled'" value="{{ old('published_at', $article->published_at?->timezone(config('app.newsroom_timezone'))->format('Y-m-d\TH:i')) }}" class="input mt-2">
+                        <p class="mt-1 text-[12px] text-mute"><span x-show="status === 'published'">Leave blank to publish now. A future date schedules the article.</span><span x-show="status === 'scheduled'">The article goes live automatically at this time.</span> Times are {{ config('app.newsroom_timezone') }} time.</p></div>
                     <button class="btn-gold w-full"><span x-text="status === 'draft' ? 'Save draft' : (status === 'scheduled' ? 'Schedule article' : 'Publish article')">Save</span></button>
                 </div>
             </section>

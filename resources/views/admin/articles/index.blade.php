@@ -12,7 +12,7 @@
 </form>
 <div class="overflow-x-auto border border-line bg-card">
     <table class="w-full min-w-[760px] text-left text-[14px]">
-        <thead class="border-b border-line font-mono text-[10px] uppercase tracking-wider text-mute"><tr><th class="px-5 py-3">Headline</th><th class="px-3 py-3">Category</th><th class="px-3 py-3">Author</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Date</th><th class="px-5 py-3 text-right">Actions</th></tr></thead>
+        <thead class="border-b border-line font-mono text-[10px] uppercase tracking-wider text-mute"><tr><th class="px-5 py-3">Headline</th><th class="px-3 py-3">Category</th><th class="px-3 py-3">Author</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Date</th><th class="px-3 py-3 text-right">Views</th><th class="px-3 py-3 text-right">Likes</th><th class="px-5 py-3 text-right">Actions</th></tr></thead>
         <tbody class="divide-y divide-line">
             @forelse ($articles as $a)
                 <tr class="hover:bg-raised/50">
@@ -21,11 +21,13 @@
                     <td class="px-3 py-3.5 text-fog">{{ $a->category->name ?? '—' }}</td>
                     <td class="px-3 py-3.5 text-fog">{{ $a->author->name ?? '—' }}</td>
                     <td class="px-3 py-3.5">@include('admin.partials.status', ['article' => $a])</td>
-                    <td class="px-3 py-3.5 font-mono text-[12px] text-mute">{{ $a->published_at?->format('j M Y') ?? '—' }}</td>
+                    <td class="px-3 py-3.5 font-mono text-[12px] text-mute">{{ $a->published_at?->timezone(config('app.newsroom_timezone'))->format($a->published_at->isFuture() ? 'j M Y, H:i' : 'j M Y') ?? '—' }}</td>
+                    <td class="px-3 py-3.5 text-right font-mono text-[12px] tabular-nums text-fog">{{ number_format($a->views_count) }}</td>
+                    <td class="px-3 py-3.5 text-right font-mono text-[12px] tabular-nums text-fog">{{ number_format($a->likes_count) }}</td>
                     <td class="px-5 py-3.5 text-right"><a href="{{ route('admin.articles.edit', $a) }}" class="meta hover:text-gold">Edit</a> · <a href="{{ $a->url }}" target="_blank" class="meta hover:text-gold">View</a></td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="px-5 py-12 text-center text-fog">No articles found.</td></tr>
+                <tr><td colspan="8"class="px-5 py-12 text-center text-fog">No articles found.</td></tr>
             @endforelse
         </tbody>
     </table>

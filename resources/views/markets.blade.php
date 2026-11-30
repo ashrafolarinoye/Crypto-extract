@@ -13,12 +13,12 @@
                 @php $up = ($a['change'] ?? 0) >= 0; @endphp
                 <div class="bg-ink-2 p-6">
                     <div class="flex items-baseline justify-between"><span class="font-mono text-sm font-medium tracking-wider text-paper">{{ $a['symbol'] }}</span><span class="meta">{{ $a['name'] }}</span></div>
-                    <p class="mt-5 font-mono text-[34px] leading-none text-paper">{{ \App\Services\MarketData::formatPrice($a['price']) }}</p>
-                    <p class="mt-3 font-mono text-sm {{ $up ? 'text-up' : 'text-down' }}">{{ $up ? '▲ +' : '▼ ' }}{{ isset($a['change']) ? number_format($a['change'], 2).'%' : '—' }} <span class="text-mute">24h</span></p>
+                    <p class="mt-5 font-mono text-[34px] leading-none text-paper">{{ \App\Services\MarketData::formatPrice($a['price'], $a['currency']) }}</p>
+                    <p class="mt-3 font-mono text-sm {{ $up ? 'text-up' : 'text-down' }}">{{ $up ? '▲ +' : '▼ ' }}{{ isset($a['change']) ? number_format($a['change'], 2).'%' : '—' }} <span class="text-mute">24h · {{ $a['currency'] }}</span></p>
                 </div>
             @endforeach
         </div>
-        <p class="meta mt-4">Updated {{ \Carbon\Carbon::createFromTimestamp($snapshot['updated_at'])->utc()->format('j M Y, H:i') }} UTC{{ $snapshot['stale'] ? ' · delayed, refresh failed' : '' }} · USD · Source: CoinGecko. For information only; not investment advice.</p>
+        <p class="meta mt-4">Updated {{ \Carbon\Carbon::createFromTimestamp($snapshot['updated_at'])->utc()->format('j M Y, H:i') }} UTC{{ $snapshot['stale'] ? ' · delayed, refresh failed' : '' }} · Source: {{ implode(', ', $snapshot['sources']) }}. For information only; not investment advice.</p>
     @else
         <div class="border border-line bg-card px-6 py-14 text-center">
             <p class="font-display text-2xl">Live prices are currently unavailable</p>

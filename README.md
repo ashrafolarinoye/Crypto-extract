@@ -22,11 +22,23 @@ PHP needs the `pdo_sqlite`, `mbstring`, `fileinfo`, `curl`, `openssl`, `gd` exte
 
 Articles (Trix rich-text editor, drafts, scheduling, SEO fields, flags for featured / breaking / sponsored / press release), categories, authors, advertising, media library, and an inbox for subscribers, contact messages and tips.
 
-Scheduled articles go live automatically once their publish time passes. No cron job is needed.
+## Scheduling
+
+Choose **Scheduled** (or a future date) in the article editor. Times are entered in `NEWSROOM_TIMEZONE` (default `Africa/Lagos`) and stored as UTC. An article is visible as soon as its time passes; the scheduler then marks it published and prunes old analytics. In production add one cron entry:
+
+```
+* * * * * cd /path/to/site && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Locally, run `php artisan schedule:work`.
+
+## Analytics
+
+The admin dashboard shows page views, visitors, article reads, likes, shares, ad clicks, subscribers and messages for the last 7, 30 or 90 days. Measurement is first-party: no analytics cookie, no stored IP address (a daily keyed hash identifies visitors), bots and signed-in admins excluded. Liking an article sets one cookie. Behind a proxy or CDN, configure Laravel's trusted proxies so visitor counts use the real client address.
 
 ## Market data
 
-`App\Services\MarketData` fetches CoinGecko's public API, caches for 2 minutes, serves the last good snapshot as "delayed" on failure, and shows an "unavailable" state when nothing is cached. It never fabricates prices.
+`App\Services\MarketData` uses [Monierate](https://docs.monierate.com) for naira prices of BTC, USDT and USDC when `MONIERATE_API_KEY` is set. CoinGecko's public API fills the rest in US dollars (ETH, BNB, SOL, or everything without a key); set `MARKET_COINGECKO_FILL=false` to show Monierate only. Monierate bills per request, so responses are cached for `MONIERATE_CACHE_SECONDS` (default 300). On failure the last good snapshot is served as "delayed"; with nothing cached the site shows "unavailable". It never fabricates prices.
 
 ## SEO
 

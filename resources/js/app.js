@@ -16,9 +16,11 @@ Alpine.data('ticker', (initial) => ({
         } catch (e) { /* keep last state */ }
         this.loading = false;
     },
-    price(p) {
-        const d = p >= 100 ? 0 : (p >= 1.1 ? 2 : 4);
-        return '$' + p.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    price(p, currency) {
+        // Mirrors MarketData::formatPrice().
+        const ngn = currency === 'NGN';
+        const d = ngn ? (p >= 10000 ? 0 : 2) : (p >= 100 ? 0 : (p >= 1.1 ? 2 : 4));
+        return (ngn ? '₦' : '$') + p.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
     },
     pct(c) { return c == null ? '—' : (c >= 0 ? '+' : '') + c.toFixed(2) + '%'; },
     updated() {
@@ -27,19 +29,57 @@ Alpine.data('ticker', (initial) => ({
     },
 }));
 
-/** Reading progress bar for articles. */
+/** POSTs JSON with the CSRF token. */
+const post = (url, body = {}) => fetch(url, {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+    body: JSON.stringify(body),
+});
+
+/** Reports a share or read on the current article. Failures are silent: analytics never gets in the reader's way. */
+const track = (type, extra = {}) => {
+    const id = document.querySelector('[data-article-id]')?.dataset.articleId;
+    if (id) post('/api/track', { type, article_id: Number(id), ...extra }).catch(() => {});
+};
+
+document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-share]');
+    if (link) track('share', { channel: link.dataset.share });
+});
+
+/** Reading progress bar for articles. A "read" needs 10 seconds on the page and a scroll to the end. */
 Alpine.data('readingProgress', () => ({
     pct: 0,
+    read: false,
     init() {
         const el = document.getElementById('article-body');
-        const calc = () => {
+        const opened = Date.now();
+        const calc = (e) => {
             if (!el) return;
             const r = el.getBoundingClientRect();
             const total = r.height - window.innerHeight * 0.6;
             this.pct = Math.min(100, Math.max(0, (-r.top / total) * 100));
+            if (e && !this.read && this.pct >= 90 && Date.now() - opened >= 10000) {
+                this.read = true;
+                track('read');
+            }
         };
         window.addEventListener('scroll', calc, { passive: true });
         calc();
+    },
+}));
+
+Alpine.data('likeButton', (liked, count, url) => ({
+    liked, count,
+    busy: false,
+    async toggle() {
+        this.busy = true;
+        try {
+            const r = await post(url);
+            if (r.ok) ({ liked: this.liked, count: this.count } = await r.json());
+        } catch (e) { /* leave the button as it was */ }
+        this.busy = false;
     },
 }));
 

@@ -69,6 +69,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Newsroom Timezone
+    |--------------------------------------------------------------------------
+    |
+    | The timezone editors work in. Scheduled publish times are entered and
+    | shown in this zone, and analytics days are counted in it. The database
+    | always stores UTC.
+    |
+    */
+
+    'newsroom_timezone' => env('NEWSROOM_TIMEZONE', 'Africa/Lagos'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

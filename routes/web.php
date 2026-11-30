@@ -2,46 +2,54 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EngagementController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\SiteController;
+use App\Http\Middleware\TrackPageView;
 use Illuminate\Support\Facades\Route;
 
-// ── Public ────────────────────────────────────────────────────────────
-Route::get('/', [SiteController::class, 'home'])->name('home');
-Route::get('/latest', [SiteController::class, 'latest'])->name('latest');
-Route::get('/news/{article:slug}', [SiteController::class, 'article'])->name('article.show');
-Route::get('/category/{category:slug}', [SiteController::class, 'category'])->name('category.show');
-Route::get('/author/{author:slug}', [SiteController::class, 'author'])->name('author.show');
-Route::get('/search', [SiteController::class, 'search'])->name('search');
+// ── Public pages (page views are measured) ───────────────────────────
+Route::middleware(TrackPageView::class)->group(function () {
+    Route::get('/', [SiteController::class, 'home'])->name('home');
+    Route::get('/latest', [SiteController::class, 'latest'])->name('latest');
+    Route::get('/news/{article:slug}', [SiteController::class, 'article'])->name('article.show');
+    Route::get('/category/{category:slug}', [SiteController::class, 'category'])->name('category.show');
+    Route::get('/author/{author:slug}', [SiteController::class, 'author'])->name('author.show');
+    Route::get('/search', [SiteController::class, 'search'])->name('search');
 
-Route::get('/africa', [SiteController::class, 'africa'])->name('africa');
-Route::get('/africa/{country}', [SiteController::class, 'country'])->name('country')->where('country', '[a-z\-]+');
+    Route::get('/africa', [SiteController::class, 'africa'])->name('africa');
+    Route::get('/africa/{country}', [SiteController::class, 'country'])->name('country')->where('country', '[a-z\-]+');
 
-Route::get('/markets', [SiteController::class, 'markets'])->name('markets');
-Route::get('/bitcoin', [SiteController::class, 'bitcoin'])->name('bitcoin');
-Route::get('/regulation', fn () => app(SiteController::class)->section('regulation'))->name('regulation');
-Route::get('/stablecoins', fn () => app(SiteController::class)->section('stablecoins'))->name('stablecoins');
-Route::get('/defi', fn () => app(SiteController::class)->section('defi'))->name('defi');
-Route::get('/insights', [SiteController::class, 'insights'])->name('insights');
-Route::get('/learn', [SiteController::class, 'learn'])->name('learn');
+    Route::get('/markets', [SiteController::class, 'markets'])->name('markets');
+    Route::get('/bitcoin', [SiteController::class, 'bitcoin'])->name('bitcoin');
+    Route::get('/regulation', fn () => app(SiteController::class)->section('regulation'))->name('regulation');
+    Route::get('/stablecoins', fn () => app(SiteController::class)->section('stablecoins'))->name('stablecoins');
+    Route::get('/defi', fn () => app(SiteController::class)->section('defi'))->name('defi');
+    Route::get('/insights', [SiteController::class, 'insights'])->name('insights');
+    Route::get('/learn', [SiteController::class, 'learn'])->name('learn');
 
+    Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
+    Route::get('/submit-a-tip', [SiteController::class, 'tip'])->name('tip');
+
+    Route::get('/about', [SiteController::class, 'page'])->defaults('page', 'about')->name('about');
+    Route::get('/editorial-policy', [SiteController::class, 'page'])->defaults('page', 'editorial-policy')->name('editorial');
+    Route::get('/corrections-policy', [SiteController::class, 'page'])->defaults('page', 'corrections')->name('corrections');
+    Route::get('/transparency', [SiteController::class, 'page'])->defaults('page', 'transparency')->name('transparency');
+    Route::get('/advertise', [SiteController::class, 'page'])->defaults('page', 'advertise')->name('advertise');
+    Route::get('/privacy-policy', [SiteController::class, 'page'])->defaults('page', 'privacy')->name('privacy');
+    Route::get('/terms-and-conditions', [SiteController::class, 'page'])->defaults('page', 'terms')->name('terms');
+});
+
+// ── Data, interactions & forms ───────────────────────────────────────
 Route::get('/api/market', [SiteController::class, 'market'])->name('api.market');
+Route::post('/api/track', [EngagementController::class, 'track'])->name('api.track')->middleware('throttle:120,1,track');
+Route::post('/news/{article:slug}/like', [EngagementController::class, 'like'])->name('article.like')->middleware('throttle:30,1,like');
 Route::get('/ad/{advertisement}', [SiteController::class, 'adClick'])->name('ad.click');
 
 Route::post('/newsletter', [FormController::class, 'newsletter'])->name('newsletter.store')->middleware('throttle:10,1');
-Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
 Route::post('/contact', [FormController::class, 'contact'])->name('contact.store')->middleware('throttle:5,1');
-Route::get('/submit-a-tip', [SiteController::class, 'tip'])->name('tip');
 Route::post('/submit-a-tip', [FormController::class, 'tip'])->name('tip.store')->middleware('throttle:5,1');
-
-Route::get('/about', [SiteController::class, 'page'])->defaults('page', 'about')->name('about');
-Route::get('/editorial-policy', [SiteController::class, 'page'])->defaults('page', 'editorial-policy')->name('editorial');
-Route::get('/corrections-policy', [SiteController::class, 'page'])->defaults('page', 'corrections')->name('corrections');
-Route::get('/transparency', [SiteController::class, 'page'])->defaults('page', 'transparency')->name('transparency');
-Route::get('/advertise', [SiteController::class, 'page'])->defaults('page', 'advertise')->name('advertise');
-Route::get('/privacy-policy', [SiteController::class, 'page'])->defaults('page', 'privacy')->name('privacy');
-Route::get('/terms-and-conditions', [SiteController::class, 'page'])->defaults('page', 'terms')->name('terms');
 
 // ── Feeds & SEO ───────────────────────────────────────────────────────
 Route::get('/sitemap.xml', [FeedController::class, 'sitemap'])->name('sitemap');
