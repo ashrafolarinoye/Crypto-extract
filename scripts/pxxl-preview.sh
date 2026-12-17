@@ -45,6 +45,8 @@ if [ "$DB_CONNECTION" = "sqlite" ]; then
     export QUEUE_CONNECTION="${QUEUE_CONNECTION:-sync}"
 fi
 
+export LOG_CHANNEL="${LOG_CHANNEL:-stderr}"
+
 php artisan storage:link || true
 php artisan migrate --force
 
@@ -61,4 +63,22 @@ if [ "$DB_CONNECTION" = "sqlite" ]; then
     fi
 fi
 
-exec php artisan serve --host=0.0.0.0 --port="${PORT:-8000}" --no-reload
+# php artisan serve starts a second PHP process and only forwards $_ENV.
+# Pxxl's PHP leaves $_ENV empty, so that process loses APP_KEY and every
+# request dies with "500 Server Error". Write .env, then run the server
+# directly so it inherits the real environment.
+php scripts/write-runtime-env.php
+
+router="$(pwd)/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
+if [ ! -f "$router" ]; then
+    echo "pxxl: Laravel server router not found at $router"
+    exit 1
+fi
+if [ ! -f public/build/manifest.json ]; then
+    echo "pxxl: public/build/manifest.json is missing, so pages will 500. Commit a Vite build."
+    exit 1
+fi
+
+port="${PORT:-8000}"
+cd public
+exec php -S "0.0.0.0:${port}" "$router"

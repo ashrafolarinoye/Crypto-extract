@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Pxxl terminates HTTPS at the edge. Without this, Laravel treats
+        // every request as HTTP and session cookies / generated URLs break.
+        $middleware->trustProxies(at: '*');
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
     })
