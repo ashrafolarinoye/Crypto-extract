@@ -1,0 +1,12 @@
+# Pxxl's PHP builder has Composer and not Node. The install command in the
+# dashboard called npm and failed with "npm: not found". These settings win
+# over the dashboard. CSS and JS are already built in public/build.
+
+[build]
+language = "php"
+framework = "laravel"
+runtimeVersion = "8.4"
+installCommand = "composer install --no-dev --optimize-autoloader --no-interaction"
+buildCommand = "php artisan storage:link || true"
+startCommand = "sh scripts/pxxl-preview.sh"
+port = 8000

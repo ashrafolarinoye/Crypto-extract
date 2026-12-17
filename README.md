@@ -14,6 +14,12 @@ npm run build               # or `npm run dev` for hot reload
 php artisan serve           # http://127.0.0.1:8000
 ```
 
+## Pxxl preview
+
+Pxxl's PHP builder does not include Node, so `npm ci` fails with `npm: not found`. `pxxl.toml` installs Composer only and starts `scripts/pxxl-preview.sh`. The Vite build in `public/build` is committed for that reason. Rebuild it locally with `npm run build` after changing CSS or JS, and commit the new `public/build`.
+
+The preview uses SQLite inside the container. Articles and uploads disappear on the next deploy. Do not point this start script at the existing Supabase project.
+
 PHP needs the `pdo_sqlite`, `mbstring`, `fileinfo`, `curl`, `openssl`, `gd` extensions and a CA bundle (`curl.cainfo` / `openssl.cafile`) so the CoinGecko request can use HTTPS.
 
 ## CMS
