@@ -40,9 +40,25 @@ class SiteController extends Controller
         $insights = $this->stories()->where('kind', 'insight')->limit(3)->get();
         $stable = $this->stories()->inCategory('stablecoins')->limit(3)->get();
 
+        $categories = Category::orderBy('name')->get(['name', 'slug']);
         $countries = Article::live()->whereNotNull('country')->selectRaw('country, count(*) as n')->groupBy('country')->orderByDesc('n')->pluck('n', 'country');
 
-        return view('home', compact('featured', 'secondary', 'latest', 'africa', 'markets', 'regulation', 'insights', 'stable', 'countries') + ['snapshot' => $market->snapshot()]);
+        // Files in the public storage disk are playable through the existing storage link.
+        $videoDirectory = storage_path('app/public/videos');
+        $researchVideos = collect(is_dir($videoDirectory) ? (scandir($videoDirectory) ?: []) : [])
+            ->filter(fn ($name) => preg_match('/\.(mp4|webm|ogv)$/i', $name) && is_file($videoDirectory.DIRECTORY_SEPARATOR.$name))
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->map(function ($name) {
+                $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+
+                return [
+                    'title' => Str::of(pathinfo($name, PATHINFO_FILENAME))->replace(['-', '_'], ' ')->headline()->toString(),
+                    'url' => asset('storage/videos/'.rawurlencode($name)),
+                    'type' => ['mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg'][$extension],
+                ];
+            })->values();
+
+        return view('home', compact('featured', 'secondary', 'latest', 'africa', 'markets', 'regulation', 'insights', 'stable', 'countries', 'researchVideos', 'categories') + ['snapshot' => $market->snapshot()]);
     }
 
     public function latest(Request $r)
@@ -84,14 +100,21 @@ class SiteController extends Controller
 
     public function search(Request $r)
     {
-        $q = trim((string) $r->query('q', ''));
-        $articles = $q === '' ? null : $this->stories()->where(function ($w) use ($q) {
-            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
-            $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like)->orWhere('body', 'like', $like)
-                ->orWhereHas('tags', fn ($t) => $t->where('name', 'like', $like));
-        })->paginate(12)->withQueryString();
+        $q = is_string($r->query('q')) ? trim($r->query('q')) : '';
+        $category = is_string($r->query('category')) ? trim($r->query('category')) : '';
+        $categories = Category::orderBy('name')->get(['name', 'slug']);
+        $articles = ($q === '' && $category === '') ? null : $this->stories()
+            ->when($q !== '', function ($query) use ($q) {
+                $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $q).'%';
+                $query->where(function ($w) use ($like) {
+                    $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like)->orWhere('body', 'like', $like)
+                        ->orWhereHas('tags', fn ($t) => $t->where('name', 'like', $like));
+                });
+            })
+            ->when($category !== '', fn ($query) => $query->whereHas('category', fn ($c) => $c->where('slug', $category)))
+            ->paginate(12)->withQueryString();
 
-        return view('search', ['q' => $q, 'articles' => $articles]);
+        return view('search', compact('q', 'category', 'categories', 'articles'));
     }
 
     public function africa()

@@ -10,8 +10,13 @@
 @php $max = max(1, $days->max('n')); @endphp
 @include('admin.partials.analytics')
 
+<section class="admin-welcome" aria-label="Front page tools">
+    <div><p class="admin-overline">THE EDITORIAL DESK</p><h2>Your newsroom, at a glance</h2><p>Manage your stories and keep the front page moving.</p></div>
+    <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" class="admin-preview-link">View your site ↗</a>
+</section>
+
 <h2 class="kicker mb-4">Newsroom</h2>
-<div class="grid grid-cols-2 gap-px bg-line md:grid-cols-4 xl:grid-cols-7">
+<div class="admin-stat-grid grid grid-cols-2 gap-px bg-line md:grid-cols-4 xl:grid-cols-7">
     @foreach ([['Total articles', $stats['total']], ['Published', $stats['published']], ['Drafts', $stats['drafts']], ['Scheduled', $stats['scheduled']], ['Authors', $stats['authors']], ['Active ads', $stats['ads']], ['Subscribers', $stats['subscribers']]] as [$l, $n])
         <div class="bg-ink-2 p-5"><p class="meta">{{ $l }}</p><p class="mt-3 font-display text-[40px] font-bold leading-none text-paper">{{ $n }}</p></div>
     @endforeach
@@ -35,6 +40,7 @@
         <div class="mt-5 grid gap-2">
             <a href="{{ route('admin.articles.create') }}" class="btn-line justify-between">Write an article <span>→</span></a>
             <a href="{{ route('admin.media') }}" class="btn-line justify-between">Upload images <span>→</span></a>
+            <a href="{{ route('admin.settings.edit') }}" class="btn-line justify-between">Edit website settings <span>→</span></a>
             <a href="{{ route('admin.ads.create') }}" class="btn-line justify-between">Add an advertisement <span>→</span></a>
             <a href="{{ route('admin.authors.create') }}" class="btn-line justify-between">Add an author <span>→</span></a>
         </div>
@@ -44,6 +50,11 @@
         @endif
     </section>
 </div>
+
+<section class="admin-frontpage mt-8" aria-label="Front page publishing guide">
+    <div><span class="admin-panel-icon" aria-hidden="true">↗</span><p class="kicker">Front page</p><h2>Feature your best story</h2><p>The hero rotates your featured article and up to two other recent news stories. Set a live article as featured in its editor.</p><a href="{{ route('admin.articles.index') }}">Manage articles →</a></div>
+    <div><span class="admin-panel-icon" aria-hidden="true">▷</span><p class="kicker">Research room</p><h2>Publish a research video</h2><p>Upload MP4, WebM or OGV files to <code>storage/app/public/videos</code> using cPanel. They will appear in the Research Room.</p><a href="{{ route('home') }}#videos" target="_blank" rel="noopener noreferrer">View video section ↗</a></div>
+</section>
 
 <section class="mt-8 border border-line bg-card" aria-label="Recent activity">
     <h2 class="kicker border-b border-line px-6 py-4">Recent activity</h2>

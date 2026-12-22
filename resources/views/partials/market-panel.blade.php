@@ -21,7 +21,7 @@
             @endforeach
         </ul>
         <footer class="border-t border-line px-5 py-3 font-mono text-[10px] uppercase tracking-wider text-mute">
-            Updated {{ \Carbon\Carbon::createFromTimestamp($s['updated_at'])->utc()->format('H:i') }} UTC · 24h change · Data: {{ implode(', ', $s['sources']) }}
+            Updated {{ \Carbon\Carbon::createFromTimestamp($s['updated_at'])->utc()->format('H:i') }} UTC / 24h change / Data: {{ implode(', ', $s['sources']) }}
         </footer>
     @else
         <div class="px-5 py-10 text-center">

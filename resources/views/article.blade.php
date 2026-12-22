@@ -73,7 +73,7 @@
         <div class="mx-auto mt-8 max-w-[880px] text-center md:mt-12">
             <div class="flex flex-wrap items-center justify-center gap-2">
                 <a href="{{ $a->category?->url }}" class="kicker transition-colors hover:text-paper">{{ $a->category?->name ?? 'News' }}</a>
-                @if ($a->country)<span class="meta">·</span><a href="{{ route('country', \Illuminate\Support\Str::slug($a->country)) }}" class="kicker-muted transition-colors hover:text-gold">{{ $a->country }}</a>@endif
+                @if ($a->country)<span class="meta">/</span><a href="{{ route('country', \Illuminate\Support\Str::slug($a->country)) }}" class="kicker-muted transition-colors hover:text-gold">{{ $a->country }}</a>@endif
                 @if ($a->is_sponsored)<span class="badge-sponsored">Sponsored</span>@elseif ($a->is_press_release)<span class="badge-press">Press release</span>@elseif ($a->is_breaking)<span class="badge-breaking">Breaking</span>@endif
             </div>
             <h1 class="hed mt-5 text-[36px] sm:text-[48px] lg:text-[62px]">{{ $a->title }}</h1>
@@ -87,8 +87,8 @@
                     </a>
                 @endif
                 <p class="meta leading-loose">
-                    <time datetime="{{ $a->published_at?->toIso8601String() }}">Published {{ $a->published_at?->format('j M Y · H:i') }} UTC</time><br class="hidden sm:block">
-                    @if ($a->updated_label)<span class="sm:ml-0">Updated {{ $a->updated_label }} · </span>@endif{{ $a->reading_time }} min read
+                    <time datetime="{{ $a->published_at?->toIso8601String() }}">Published {{ $a->published_at?->format('j M Y / H:i') }} UTC</time><br class="hidden sm:block">
+                    @if ($a->updated_label)<span class="sm:ml-0">Updated {{ $a->updated_label }} / </span>@endif{{ $a->reading_time }} min read
                 </p>
             </div>
         </div>

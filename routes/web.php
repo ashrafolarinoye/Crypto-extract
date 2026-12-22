@@ -64,6 +64,8 @@ Route::post('/admin/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/settings', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
     Route::resource('articles', Admin\ArticleController::class)->except('show');
     Route::resource('categories', Admin\CategoryController::class)->except('show');
     Route::resource('authors', Admin\AuthorController::class)->except('show');

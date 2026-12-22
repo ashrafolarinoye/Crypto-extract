@@ -15,7 +15,7 @@
 <h2>Market data</h2>
 <p>Prices shown in our ticker and market summary come from Monierate (naira prices) and the public CoinGecko API (US dollar prices), as credited next to the figures, and are cached for a few minutes. They are indicative, may be delayed and are not suitable for trading decisions. If the data service is unavailable we show an “unavailable” state rather than placeholder numbers.</p>
 <h2>Demonstration content</h2>
-<p>This installation currently contains demonstration articles, authors and advertisements used to showcase the design. They are not real reporting, and all companies named in them are fictional.</p>
+@if (\App\Models\Article::live()->where('is_demo', true)->exists())<p>This installation contains demonstration articles used to showcase the design. These articles are labelled and are not real reporting.</p>@endif
 <h2>Data we collect</h2>
 <p>See our <a href="{{ route('privacy') }}">privacy policy</a> for the information we collect and how we use it.</p>
 @endsection

@@ -47,3 +47,13 @@ Dynamic titles/descriptions, canonical URLs, Open Graph + Twitter cards, NewsArt
 ## Demo content
 
 All seeded articles, authors, advertisers and quotes are **demonstration content**, not real reporting. Photography is hot-linked from Unsplash. Re-run the seeder or delete via the CMS before launch. The Privacy and Terms pages are templates and need legal review.
+
+## Research videos
+
+Place research videos in `storage/app/public/videos/` to display them in the homepage's Research Room. MP4 (recommended for browser compatibility), WebM and OGV files are supported. The file name becomes the title: `african-crypto-research.mp4` appears as “African Crypto Research”. Videos use native player controls and load metadata rather than autoplaying.
+
+Run `php artisan storage:link` if you haven't already. On the cPanel setup described above, upload videos using File Manager to `/home/kryptoe1/kryptoextract/storage/app/public/videos/`; the existing `public_html/storage` link makes them available. The folder permits MP4, WebM and OGV files to be committed if you choose to add a small video through GitHub. Avoid committing large media; GitHub rejects files over 100 MB and smaller repositories are easier to deploy. Alternatively, upload videos directly to cPanel and back up this folder separately. Only upload material you have permission to publish, and provide captions/transcripts where possible.
+
+## Website settings
+
+Administrators can use **Website settings** in the CMS to update the publication name, description, header tagline and logo, homepage introduction, and social links. Featured articles are managed in the article editor; categories and authors have their own CMS sections. Logos are stored on the public storage disk and need the same `storage:link` as uploaded images. Back up `storage/app/public` and the database.

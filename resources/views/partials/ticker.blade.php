@@ -1,7 +1,6 @@
 <div x-data="ticker(@js($snapshot))" class="border-b border-line bg-ink-2" role="region" aria-label="Cryptocurrency prices">
     <div class="wrap flex items-stretch">
         <div class="flex shrink-0 items-center gap-2 border-r border-line pr-4">
-            <span class="kx-live inline-block size-1.5 rounded-full bg-gold" x-show="state && !state.stale"></span>
             <span class="kicker !text-fog">Markets</span>
         </div>
 
@@ -38,7 +37,7 @@
         </template>
 
         <div class="hidden shrink-0 items-center border-l border-line pl-4 lg:flex">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-mute" x-show="state" x-text="(state && state.stale ? 'Delayed · ' : 'Updated ') + updated() + ' · 24h · ' + (state ? state.sources.join(' + ') : '')"></span>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-mute" x-show="state" x-text="(state && state.stale ? 'Delayed / ' : 'Updated ') + updated() + ' / 24h / ' + (state ? state.sources.join(' + ') : '')"></span>
         </div>
     </div>
 </div>
