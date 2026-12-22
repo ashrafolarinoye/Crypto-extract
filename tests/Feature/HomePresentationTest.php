@@ -32,4 +32,30 @@ class HomePresentationTest extends TestCase
             $response->assertSee($url);
         }
     }
+
+    public function test_featured_carousel_uses_each_articles_image(): void
+    {
+        $this->withoutVite();
+        Http::fake();
+        for ($i = 1; $i <= 3; $i++) {
+            Article::create([
+                'title' => 'Story with image '.$i,
+                'slug' => 'story-with-image-'.$i,
+                'status' => 'published',
+                'published_at' => now()->subMinutes($i),
+                'is_featured' => $i === 1,
+                'image' => 'https://example.test/story-'.$i.'.jpg',
+                'image_alt' => 'Image for story '.$i,
+            ]);
+        }
+
+        $response = $this->get('/')->assertOk();
+        for ($i = 1; $i <= 3; $i++) {
+            $response->assertSee(
+                'class="feature-art feature-story-image" aria-label="Read Story with image '.$i.'"><img src="https://example.test/story-'.$i.'.jpg" alt="Image for story '.$i.'">',
+                false
+            );
+        }
+        $response->assertDontSee('images/editorial-orb.png', false);
+    }
 }
