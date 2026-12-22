@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
 </head>
-<body class="flex min-h-screen items-center justify-center bg-ink px-5">
+<body class="admin-site admin-login flex min-h-screen items-center justify-center bg-ink px-5">
     <div class="w-full max-w-sm">
         <a href="{{ route('home') }}" class="block text-center font-display text-[40px] font-extrabold leading-none">Krypto<span class="text-gold">Extract</span></a>
         <p class="meta mt-2 text-center">Newsroom CMS</p>
@@ -19,7 +19,7 @@
             @error('email')<p class="text-sm text-down" role="alert">{{ $message }}</p>@enderror
             <button class="btn-gold w-full">Sign in</button>
         </form>
-        <p class="mt-6 text-center text-[12px] text-mute">Demo login: admin@kryptoextract.test / password. Change this before launch.</p>
+        <p class="mt-6 text-center text-[12px] text-mute">Sign in with your newsroom account.</p>
     </div>
 </body>
 </html>

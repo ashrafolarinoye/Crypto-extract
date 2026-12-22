@@ -3,6 +3,72 @@ import collapse from '@alpinejs/collapse';
 
 Alpine.plugin(collapse);
 
+// Theme is set before the stylesheet loads to avoid flashing the wrong palette.
+const themeToggle = document.querySelector('.theme-toggle');
+if (themeToggle) {
+    const syncThemeToggle = () => {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        themeToggle.setAttribute('aria-pressed', String(dark));
+        themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    syncThemeToggle();
+    themeToggle.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('kx-theme', next); } catch (_) { /* The toggle still works without storage. */ }
+        syncThemeToggle();
+    });
+}
+
+// Keep a no-JavaScript link available; hide it until needed when JS is running.
+const backToTop = document.querySelector('.back-to-top');
+if (backToTop) {
+    const updateBackToTop = () => { backToTop.hidden = window.scrollY < 400; };
+    updateBackToTop();
+    window.addEventListener('scroll', updateBackToTop, { passive: true });
+}
+
+// Reveal content as it enters the viewport, without hiding it when JS or motion is unavailable.
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const sections = document.querySelectorAll('main > section:not(.front-wrap)');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.05 });
+    sections.forEach((section) => { section.classList.add('motion-reveal'); observer.observe(section); });
+}
+
+// Readers can pause rotation; hovering, keyboard focus, background tabs and reduced motion stop it too.
+Alpine.data('heroSlider', (count) => ({
+    slide: 0,
+    playing: false,
+    hovering: false,
+    focused: false,
+    timer: null,
+    motionQuery: null,
+    motionHandler: null,
+    init() {
+        this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this.playing = !this.motionQuery.matches;
+        this.motionHandler = (event) => { if (event.matches) this.playing = false; };
+        this.motionQuery.addEventListener?.('change', this.motionHandler);
+        this.timer = window.setInterval(() => {
+            if (this.playing && !this.motionQuery.matches && !this.hovering && !this.focused && !document.hidden) this.next();
+        }, 6000);
+    },
+    destroy() {
+        window.clearInterval(this.timer);
+        this.motionQuery?.removeEventListener?.('change', this.motionHandler);
+    },
+    next() { this.slide = (this.slide + 1) % count; },
+    previous() { this.slide = (this.slide + count - 1) % count; },
+    select(index) { this.slide = index; },
+}));
+
 /** Live market ticker: hydrates from server data, refreshes quietly every 2 minutes. */
 Alpine.data('ticker', (initial) => ({
     state: initial, // {assets, updated_at, stale} | null

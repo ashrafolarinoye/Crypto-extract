@@ -1,5 +1,5 @@
 @php $range = $analytics['days']; @endphp
-<section aria-label="Audience analytics" class="mb-10">
+<section aria-label="Audience analytics" class="admin-analytics mb-10">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="kicker">Audience · last {{ $range }} days</h2>
         <nav aria-label="Date range" class="flex gap-px bg-line">
