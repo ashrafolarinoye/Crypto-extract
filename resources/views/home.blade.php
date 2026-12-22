@@ -24,7 +24,7 @@
                                     <p>{{ $story->excerpt }}</p>
                                     <a href="{{ $story->url }}" class="read-feature">Read the story <span>↗</span></a>
                                 </div>
-                                <a href="{{ $story->url }}" class="feature-art {{ $i > 0 ? 'feature-story-image' : '' }}" aria-label="Read {{ $story->title }}"><img src="{{ $i === 0 ? asset('images/editorial-orb.png') : $story->img(1000, 800) }}" alt="{{ $i === 0 ? '' : $story->image_alt }}"></a>
+                                <a href="{{ $story->url }}" class="feature-art feature-story-image" aria-label="Read {{ $story->title }}"><img src="{{ $story->img(1000, 800) }}" alt="{{ $story->image_alt }}"></a>
                                 <span class="feature-number">0{{ $i + 1 }} / THE EXTRACT</span>
                             </article>
                         @endforeach
