@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'African Crypto, Blockchain & Digital Finance News')
+@section('title', 'Crypto, Blockchain and Digital finance news')
 @section('description', $siteSettings['site_description'])
 
 @section('content')
@@ -17,7 +17,6 @@
                         @foreach ($heroStories as $i => $story)
                             <article class="feature-story" x-show="slide === {{ $i }}" @if ($i > 0) x-cloak @endif role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} of {{ $heroStories->count() }}">
                                 <div class="feature-copy">
-                                    <div class="feature-label">{{ $i === 0 ? 'THE BIG STORY' : 'IN THE SPOTLIGHT' }}</div>
                                     <div class="feature-meta">{{ $story->category->name ?? 'News' }} <span>/</span> {{ $story->published_at?->diffForHumans() }}</div>
                                     <h2><a href="{{ $story->url }}">{{ $story->title }}</a></h2>
                                     @if ($story->is_sponsored)<span class="badge-sponsored">Sponsored</span>@elseif ($story->is_press_release)<span class="badge-press">Press release</span>@endif

@@ -38,7 +38,7 @@ The admin dashboard shows page views, visitors, article reads, likes, shares, ad
 
 ## Market data
 
-`App\Services\MarketData` uses [Monierate](https://docs.monierate.com) for naira prices of BTC, USDT and USDC when `MONIERATE_API_KEY` is set. CoinGecko's public API fills the rest in US dollars (ETH, BNB, SOL, or everything without a key); set `MARKET_COINGECKO_FILL=false` to show Monierate only. Monierate bills per request, so responses are cached for `MONIERATE_CACHE_SECONDS` (default 300). On failure the last good snapshot is served as "delayed"; with nothing cached the site shows "unavailable". It never fabricates prices.
+`App\Services\MarketData` uses [Monierate](https://docs.monierate.com) for available NGN pairs when `MONIERATE_API_KEY` is set. The Market summary displays USDT / NGN, USD / NGN, USDC / NGN, BTC / NGN and other supported crypto pairs when Monierate supplies them, with its actual 24-hour changes; it does not convert USD prices into naira or invent unavailable rates. CoinGecko's public API fills the rest in US dollars (ETH, BNB, SOL, or everything without a key); set `MARKET_COINGECKO_FILL=false` to show Monierate only. Monierate bills per request, so responses are cached for `MONIERATE_CACHE_SECONDS` (default 300). On failure the last good snapshot is served as "delayed"; with nothing cached the site shows "unavailable". It never fabricates prices.
 
 ## SEO
 

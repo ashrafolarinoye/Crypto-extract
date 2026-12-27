@@ -5,7 +5,7 @@
         </div>
 
         {{-- Available --}}
-        <template x-if="state">
+        <template x-if="state && state.assets.length">
             <div class="relative min-w-0 flex-1 overflow-hidden">
                 <div class="kx-marquee flex w-max items-center py-2.5">
                     <template x-for="n in 2">
@@ -29,7 +29,7 @@
         </template>
 
         {{-- Unavailable --}}
-        <template x-if="!state">
+        <template x-if="!state || !state.assets.length">
             <div class="flex flex-1 items-center gap-3 px-5 py-2.5">
                 <span class="font-mono text-[11px] text-mute">Live prices are temporarily unavailable.</span>
                 <button @click="refresh()" class="font-mono text-[11px] uppercase tracking-wider text-gold hover:text-paper" x-text="loading ? 'Retrying…' : 'Retry'"></button>

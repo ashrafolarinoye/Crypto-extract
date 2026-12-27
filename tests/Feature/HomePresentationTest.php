@@ -26,7 +26,11 @@ class HomePresentationTest extends TestCase
         $response = $this->get('/')->assertOk()
             ->assertSee('heroSlider(3)', false)
             ->assertSee('Show story 3: Test story 3')
-            ->assertSee('Pause automatic rotation');
+            ->assertSee('Pause automatic rotation')
+            ->assertSee('<title>Crypto, Blockchain and Digital finance news | KryptoExtract</title>', false)
+            ->assertSee('Crypto Newsroom')
+            ->assertDontSee('THE BIG STORY')
+            ->assertDontSee('IN THE SPOTLIGHT');
 
         foreach (config('social') as $url) {
             $response->assertSee($url);

@@ -26,9 +26,12 @@ class MarketData
         'usd-coin' => ['USDC', 'USD Coin'],
     ];
 
-    /** Monierate pair code => asset id. These are the crypto pairs Monierate quotes in naira. */
+    /** Monierate pair code => crypto asset id, when the provider quotes that pair in naira. */
     private const MONIERATE_PAIRS = [
         'btcngn' => 'bitcoin',
+        'ethngn' => 'ethereum',
+        'bnbngn' => 'binancecoin',
+        'solngn' => 'solana',
         'usdtngn' => 'tether',
         'usdcngn' => 'usd-coin',
     ];
@@ -37,7 +40,7 @@ class MarketData
 
     private const KEEP = 86400;          // how long we keep a stale fallback
 
-    /** @return array{assets: array, updated_at: int, stale: bool, sources: array<int, string>}|null */
+    /** @return array{assets: array, updated_at: int, stale: bool, sources: array<int, string>, naira_pairs: array, naira_updated_at: ?int, naira_stale: bool}|null */
     public function snapshot(): ?array
     {
         $key = config('services.monierate.key');
@@ -50,20 +53,28 @@ class MarketData
             : null;
 
         $assets = collect($primary['assets'] ?? [])->concat($secondary['assets'] ?? [])->unique('id');
-        if ($assets->isEmpty()) {
+        // Older cache entries do not yet contain naira_pairs; preserve their real quotes until refresh.
+        $nairaPairs = collect($primary['naira_pairs'] ?? $primary['assets'] ?? [])
+            ->filter(fn (array $a) => $a['currency'] === 'NGN' && $a['source'] === 'Monierate')->values();
+        if ($assets->isEmpty() && $nairaPairs->isEmpty()) {
             return null;
         }
 
         // Only count the sources that actually contributed a price.
-        $used = collect([$primary, $secondary])->filter(fn (?array $part) => $part
-            && $assets->pluck('source')->contains($part['assets'][0]['source']));
+        $used = collect([$primary, $secondary])->filter(fn (?array $part) => $part && (
+            (! empty($part['assets']) && $assets->pluck('source')->contains($part['assets'][0]['source']))
+            || (! empty($part['naira_pairs']) && $nairaPairs->isNotEmpty())
+        ));
         $order = array_flip(array_keys(self::ASSETS));
 
         return [
             'assets' => $assets->sortBy(fn (array $a) => $order[$a['id']])->values()->all(),
             'updated_at' => $used->min('updated_at'),
             'stale' => $used->contains('stale', true),
-            'sources' => $assets->pluck('source')->unique()->values()->all(),
+            'sources' => $assets->concat($nairaPairs)->pluck('source')->unique()->values()->all(),
+            'naira_pairs' => $nairaPairs->all(),
+            'naira_updated_at' => $primary['updated_at'] ?? null,
+            'naira_stale' => $primary['stale'] ?? false,
         ];
     }
 
@@ -127,7 +138,20 @@ class MarketData
                 $assets[] = $this->asset($id, $price, is_numeric($change) ? (float) $change : null, 'NGN', 'Monierate');
             }
 
-            return $assets ? ['assets' => $assets, 'updated_at' => time()] : null;
+            // USD/NGN is a fiat pair; keep it out of the cryptocurrency asset list.
+            $nairaPairs = $assets;
+            $usd = $pairs->get('usdngn');
+            $usdPrice = (float) ($usd['price']['current'] ?? $usd['price']['average'] ?? 0);
+            if ($usdPrice > 0) {
+                $change = $usd['price_change_percent_24hr'] ?? null;
+                $nairaPairs[] = [
+                    'id' => 'us-dollar', 'symbol' => 'USD', 'name' => 'US Dollar',
+                    'price' => $usdPrice, 'change' => is_numeric($change) ? (float) $change : null,
+                    'currency' => 'NGN', 'source' => 'Monierate', 'market_cap' => null,
+                ];
+            }
+
+            return $nairaPairs ? ['assets' => $assets, 'naira_pairs' => $nairaPairs, 'updated_at' => time()] : null;
         } catch (\Throwable $e) {
             report($e);
 

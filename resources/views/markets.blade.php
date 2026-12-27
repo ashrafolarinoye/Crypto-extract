@@ -7,7 +7,7 @@
     'intro' => 'Prices, flows and the structure of crypto markets, with a focus on how African venues and investors are positioned.'])
 
 <section class="wrap py-12">
-    @if ($snapshot)
+    @if ($snapshot && count($snapshot['assets']))
         <div class="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($snapshot['assets'] as $a)
                 @php $up = ($a['change'] ?? 0) >= 0; @endphp
