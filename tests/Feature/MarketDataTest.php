@@ -101,6 +101,76 @@ class MarketDataTest extends TestCase
         $this->assertSame('$0.9998', MarketData::formatPrice(0.9998));
     }
 
+    public function test_sidebar_shows_real_naira_pairs_in_requested_order_without_an_extra_request(): void
+    {
+        config(['services.coingecko.fill' => false]);
+        Http::fake(['api.monierate.com/*' => Http::response([
+            'status' => 'success', 'data' => ['pairs' => [
+                ['code' => 'btcngn', 'price' => ['current' => 150000000], 'price_change_percent_24hr' => -1.2],
+                ['code' => 'usdcngn', 'price' => ['current' => 1476.90], 'price_change_percent_24hr' => 0],
+                ['code' => 'usdngn', 'price' => ['current' => 1479.61], 'price_change_percent_24hr' => 0.43],
+                ['code' => 'usdtngn', 'price' => ['current' => 1477.32], 'price_change_percent_24hr' => 0.27],
+            ]],
+        ])]);
+
+        $snapshot = app(MarketData::class)->snapshot();
+        app(MarketData::class)->snapshot();
+        Http::assertSentCount(1);
+        $this->assertNotContains('USD', array_column($snapshot['assets'], 'symbol'));
+        $this->assertContains('USD', array_column($snapshot['naira_pairs'], 'symbol'));
+        $html = view('partials.market-panel', ['snapshot' => $snapshot])->render();
+        $this->assertStringContainsString('₦1,477.32', $html);
+        $this->assertStringContainsString('+0.27%', $html);
+        $this->assertStringContainsString('₦1,479.61', $html);
+        $this->assertStringContainsString('0.00%', $html);
+        $this->assertStringContainsString('-1.20%', $html);
+        $this->assertLessThan(strpos($html, 'USD / NGN'), strpos($html, 'USDT / NGN'));
+        $this->assertLessThan(strpos($html, 'USDC / NGN'), strpos($html, 'USD / NGN'));
+        $this->assertLessThan(strpos($html, 'BTC / NGN'), strpos($html, 'USDC / NGN'));
+    }
+
+    public function test_fiat_only_result_is_available_without_inventing_crypto_rates(): void
+    {
+        config(['services.coingecko.fill' => false]);
+        Http::fake(['api.monierate.com/*' => Http::response([
+            'status' => 'success', 'data' => ['pairs' => [
+                ['code' => 'usdngn', 'price' => ['current' => 1479.61]],
+            ]],
+        ])]);
+
+        $snapshot = app(MarketData::class)->snapshot();
+        $this->assertSame([], $snapshot['assets']);
+        $this->assertSame(['USD'], array_column($snapshot['naira_pairs'], 'symbol'));
+        $html = view('partials.market-panel', ['snapshot' => $snapshot])->render();
+        $this->assertStringContainsString('USD / NGN', $html);
+        $this->assertStringContainsString('—', $html);
+        $this->assertStringNotContainsString('BTC / NGN', $html);
+    }
+
+    public function test_coingecko_prices_are_not_presented_as_naira_pairs(): void
+    {
+        config(['services.monierate.key' => null]);
+        $this->fakeApis();
+        $snapshot = app(MarketData::class)->snapshot();
+        $this->assertSame([], $snapshot['naira_pairs']);
+        $html = view('partials.market-panel', ['snapshot' => $snapshot])->render();
+        $this->assertStringContainsString('Naira rates unavailable', $html);
+        $this->assertStringNotContainsString('BTC / NGN', $html);
+    }
+
+    public function test_old_monierate_cache_still_shows_its_naira_assets(): void
+    {
+        config(['services.coingecko.fill' => false]);
+        cache()->put('market.monierate', ['assets' => [[
+            'id' => 'bitcoin', 'symbol' => 'BTC', 'name' => 'Bitcoin', 'price' => 150000000,
+            'change' => null, 'currency' => 'NGN', 'source' => 'Monierate', 'market_cap' => null,
+        ]], 'updated_at' => time()], 600);
+        Http::fake();
+        $snapshot = app(MarketData::class)->snapshot();
+        $this->assertSame(['BTC'], array_column($snapshot['naira_pairs'], 'symbol'));
+        Http::assertNothingSent();
+    }
+
     private function fakeApis(): void
     {
         Http::fake([

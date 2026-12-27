@@ -11,7 +11,7 @@ class SiteSettings
         return [
             'site_name' => 'KryptoExtract',
             'site_description' => 'Clear-eyed reporting on crypto, money and the ideas reshaping finance, told with Africa at the heart of the story.',
-            'brand_tagline' => "AFRICA'S CRYPTO NEWSROOM",
+            'brand_tagline' => 'Crypto Newsroom',
             'hero_eyebrow' => 'A CLEARER VIEW OF CRYPTO AND MONEY',
             'hero_title_first' => 'Follow the money.',
             'hero_title_second' => 'Find the meaning.',
